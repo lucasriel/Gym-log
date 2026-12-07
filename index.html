@@ -169,7 +169,11 @@ details.how{font-size:14px;color:var(--mute);margin:4px 0}details.how summary{cu
 .fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .ct{fill:var(--mute);font-size:13px}.gl{stroke:var(--line)}
 .wf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
-@media(max-width:420px){.wf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wf .btn{grid-column:span 2}}
+@media(max-width:480px){.wf{grid-template-columns:minmax(0,1fr)}.wf .sp{display:none}}
+.wf label{display:block;font-size:13px;font-weight:600;color:var(--mute)}.wf label .inp{margin-top:4px}
+input[type=date].inp{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;line-height:46px;text-align:left;color:var(--ink)}
+input[type=date].inp::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.6}
 </style>
 
 <style>
@@ -384,7 +388,7 @@ function vGewicht(){
   const last=es[es.length-1],prev=es[es.length-2],first=es[0];
   const d=(a,b)=>{const v=Math.round((a-b)*10)/10;return (v>0?'+':v<0?'−':'±')+fmtN(Math.abs(v))+' kg'};
   let h=`<form id="wf" class="card"><h2>Wiegen · KW ${kw}</h2><p class="mute" style="margin:-4px 0 10px">${done?'Für diese Woche eingetragen ✓':'Diese Woche noch offen'}</p>
-    <div class="wf"><input class="inp" id="wkg" inputmode="decimal" placeholder="kg, z. B. 78,4" aria-label="Gewicht in kg"><input class="inp" type="date" id="wdate" value="${t}" aria-label="Datum"><button class="btn">Speichern</button></div></form>`;
+    <div class="wf"><label>Gewicht (kg)<input class="inp" id="wkg" inputmode="decimal" placeholder="z. B. 66,4"></label><label>Datum<input class="inp" type="date" id="wdate" value="${t}"></label><label><span class="sp">&nbsp;</span><button class="btn" style="width:100%;margin-top:4px;font-size:16px">Speichern</button></label></div></form>`;
   h+=`<section class="card">${last?`<div class="stats"><div><b>${fmtN(last.kg)} kg</b><span>Aktuell</span></div><div><b>${prev?d(last.kg,prev.kg):'–'}</b><span>zur letzten Woche</span></div><div><b>${es.length>1?d(last.kg,first.kg):'–'}</b><span>seit Start</span></div></div>`:''}<div class="fig"><svg id="wsvg" role="img" aria-label="Gewichtsverlauf"></svg></div></section>`;
   if(es.length)h+=`<h2 class="sec">Einträge</h2><section class="card" style="padding-block:4px"><ul class="pl">${es.slice().reverse().map(e=>`<li><button data-act="wdelw" data-date="${e.date}" data-confirm><b>${fmtDate(e.date)} · ${fmtN(e.kg)} kg</b><span>Löschen</span></button></li>`).join('')}</ul></section>`;
   return h;
