@@ -50,6 +50,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .ib{width:44px;height:44px;border-radius:12px;background:var(--chip);font-size:24px;line-height:1;flex:none}
 .dl{flex:1;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600}
 .dl small{color:var(--red);font-weight:600;margin-left:6px}
+.dl.td{background:var(--red);border-color:var(--red);color:#fff}.dl.td small{color:#fff;background:rgba(255,255,255,.22);border-radius:8px;padding:2px 8px}
+.dl:not(.td){border:2px dashed var(--line)}
+.card.tdc{border:2px solid var(--red)}
+.tdb{display:inline-block;background:var(--red);color:#fff;font:600 13px/1 Barlow,sans-serif;border-radius:8px;padding:5px 8px;vertical-align:middle;margin-left:6px}
+.hist li.td button{border-left:4px solid var(--red);padding-left:10px}
 </style>
 <header class="top">
   <div class="wrap tb">
@@ -336,7 +341,7 @@ function vKalorien(){
 function vTraining(){
   const w=curW();let h='';
   if(w){
-    h+=`<div class="whead"><div><h2>${esc(w.name)}</h2><p class="mute" style="margin:2px 0 0">${fmtDate(active.date)}</p></div><button class="btn dark" data-act="finish">Fertig</button></div>`;
+    h+=`<div class="whead"><div><h2>${esc(w.name)}</h2><p class="mute" style="margin:2px 0 0">${fmtDate(active.date)}${active.date===todayKey()?'<span class="tdb">Heute</span>':''}</p></div><button class="btn dark" data-act="finish">Fertig</button></div>`;
     h+=(w.ex||[]).map((e,ei)=>{const last=findLast(e.exId,active.date,w.id);const unit=unitOf(e.mode);const pe=exById(e.exId)||{};const[,mx]=range(pe);
       const up=last&&mx>0&&last.sets.length&&last.sets.every(s=>num(s.r)>=mx);
       const key=w.id+':'+ei,open=openEx.has(key),fin=e.sets.length&&e.sets.every(s=>s.done);
@@ -358,11 +363,11 @@ function vTraining(){
     h+=`<select class="addsel" data-f="addex" aria-label="Übung hinzufügen"><option value="">+ Übung hinzufügen…</option>${S.plan.exercises.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select>`;
     h+=`<div class="row" style="justify-content:space-between"><button class="del" data-act="wdel" data-confirm>Training löschen</button><button class="btn dark" data-act="finish">Training beenden</button></div>`;
   }else{
-    h+=`<section class="card"><h2>Training starten · ${fmtShort(sel)}</h2>${S.plan.days.length?`<div class="days">${S.plan.days.map(d=>`<button class="dayb" data-act="start" data-day="${esc(d.id)}">${esc(d.name)}${d.focus?`<small>${esc(d.focus)}</small>`:''}</button>`).join('')}</div>`:`<div class="empty">Lege zuerst Übungen und Trainingstage an.<br><button class="btn" data-go="plan">Zum Plan</button></div>`}</section>`;
+    h+=`<section class="card${sel===todayKey()?' tdc':''}"><h2>${sel===todayKey()?'Heute trainieren':'Training am '+fmtShort(sel)}</h2>${S.plan.days.length?`<div class="days">${S.plan.days.map(d=>`<button class="dayb" data-act="start" data-day="${esc(d.id)}">${esc(d.name)}${d.focus?`<small>${esc(d.focus)}</small>`:''}</button>`).join('')}</div>`:`<div class="empty">Lege zuerst Übungen und Trainingstage an.<br><button class="btn" data-go="plan">Zum Plan</button></div>`}</section>`;
   }
   const hs=allWorkouts().slice(0,25);
   h+=`<h2 class="sec">Verlauf</h2>`;
-  h+=hs.length?`<ul class="hist">${hs.map(({date,w})=>{const s=wStats(w);return `<li><button data-act="open" data-date="${date}" data-wid="${esc(w.id)}"><b>${esc(w.name)}</b><em>${s.vol?fmtN(s.vol)+' kg':''}</em><span>${fmtDate(date)} · ${s.n} Übungen · ${s.done}/${s.sets} Sätze</span></button></li>`}).join('')}</ul>`:`<p class="empty">Noch keine Trainings eingetragen.</p>`;
+  h+=hs.length?`<ul class="hist">${hs.map(({date,w})=>{const s=wStats(w);return `<li${date===todayKey()?' class="td"':''}><button data-act="open" data-date="${date}" data-wid="${esc(w.id)}"><b>${esc(w.name)}</b><em>${s.vol?fmtN(s.vol)+' kg':''}</em><span>${date===todayKey()?'<b style="color:var(--red)">Heute</b>':fmtDate(date)} · ${s.n} Übungen · ${s.done}/${s.sets} Sätze</span></button></li>`}).join('')}</ul>`:`<p class="empty">Noch keine Trainings eingetragen.</p>`;
   return h;
 }
 function vPlan(){
@@ -414,7 +419,7 @@ function render(){
   pending=false;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===view?'page':'false'));
   $('#dn').hidden=!(view==='heute'||view==='kalorien'||(view==='training'&&!curW()));
-  $('#dlab').innerHTML=fmtDate(sel)+(sel===todayKey()?'<small>Heute</small>':'<small>→ Heute</small>');
+  $('#dlab').innerHTML=fmtDate(sel)+(sel===todayKey()?'<small>Heute</small>':'<small>→ zu Heute</small>');$('#dlab').classList.toggle('td',sel===todayKey());
   $('#main').innerHTML=view==='heute'?vHeute():view==='training'?vTraining():view==='kalorien'?vKalorien():view==='plan'?vPlan():vGewicht();
   ro.disconnect();const s=$('#wsvg');if(s){ro.observe(s);drawW()}
 }
