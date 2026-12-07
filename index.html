@@ -498,7 +498,7 @@ const A={
   rtstop:()=>stopRt(),
   tog:d=>{openEx.has(d.k)?openEx.delete(d.k):openEx.add(d.k);render()},
   qv:d=>{const e=curW().ex[+d.e];const cur=e.sets.find(s=>!s.done)||e.sets[e.sets.length-1];if(!cur)return;
-    const step=d.f==='r'?1:e.mode==='stufe'?1:e.mode==='bw'?2.5:2;const base=cur[d.f]===''?(d.f==='r'?range(exById(e.exId)||{})[0]||8:0):num(cur[d.f]);
+    const step=d.f==='r'?1:e.mode==='stufe'?1:0.5;const base=cur[d.f]===''?(d.f==='r'?range(exById(e.exId)||{})[0]||8:0):num(cur[d.f]);
     applyAll(e,d.f,Math.max(0,Math.round((base+(+d.v)*step)*10)/10));save(mk(active.date));render()},
 };
 let rt=null,rtI=null;const openEx=new Set();
