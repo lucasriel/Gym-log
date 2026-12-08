@@ -153,6 +153,27 @@ html{scroll-padding-top:96px}
 .psw button{min-height:40px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute)}
 .psw button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 main>.psw{margin-top:4px}
+.hp{display:flex;align-items:center;gap:14px;width:100%;text-align:left}.hp>div:nth-child(2){flex:1;display:flex;flex-direction:column}.hp b{font-size:17px}.hp .mute{font-size:13px}.hp em{font-style:normal;font-size:26px;color:var(--mute)}
+.hpr{position:relative;flex:none;display:grid;place-items:center}.hpr>b{position:absolute;font:700 24px/1 "Barlow Condensed",sans-serif}
+.hpr.big>b{font-size:44px;margin-top:-10px}.hpr.big small{position:absolute;bottom:34px;font-size:12px;color:var(--mute)}
+.ph{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:420px){.ph{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.phs{display:flex;gap:3px;margin-top:16px}.phs>div{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.phs i{display:block;width:100%;height:10px;border-radius:5px;background:var(--c);opacity:.3}.phs .on i{opacity:1;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
+.phs span{font-size:12px;font-weight:600;margin-top:6px;white-space:nowrap}.phs small{font-size:11px;color:var(--mute)}.phs .on span{color:var(--c)}
+.pf{min-height:230px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}.lg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.lg i.d{height:0;border-top:3px dashed;background:none}
+.note{font-size:14px;margin:10px 0 0}
+.wb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end}
+.wb>div{display:flex;flex-direction:column;align-items:center}.wb .col{position:relative;width:100%;height:110px;background:var(--chip);border-radius:8px;overflow:hidden;display:flex;align-items:flex-end}
+.wb .goal{position:absolute;left:0;right:0;bottom:50%;height:25%;background:var(--line);opacity:.8}
+.wb .col b{position:relative;width:100%;background:var(--mute);border-radius:8px 8px 0 0}.wb .col b.ok{background:var(--red)}
+.wb span{font:700 18px/1.2 "Barlow Condensed",sans-serif;margin-top:4px}.wb small{font-size:11px;color:var(--mute);white-space:nowrap}.wb .cur small{color:var(--red);font-weight:600}
+.mg{display:flex;align-items:center;gap:10px;padding:10px 0 10px 12px;border-left:4px solid var(--line);margin:6px 0}.mg>div{flex:1}.mg b{display:block}.mg span{font-size:13px;color:var(--mute)}
+.mg em{font-style:normal;font-weight:600;text-align:right;white-space:nowrap}.mg em small{display:block;font-size:12px;font-weight:600}
+.mg.a{border-color:var(--blue)}.mg.a small{color:var(--blue)}.mg.b{border-color:#1f7a4d}.mg.b small{color:#1f7a4d}.mg.c{border-color:var(--red)}.mg.c small{color:var(--red)}
+.kp{list-style:none;margin:0;padding:0}.kp li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.kp li:last-child{border:0}
+.kp li>div{flex:1}.kp b{display:block;font-weight:600}.kp span{font-size:13px;color:var(--mute)}.kp em{font-style:normal;font-weight:700;min-width:44px;text-align:right}.kp .up2{color:#1f7a4d}.kp .dn2{color:var(--red)}
 .exd{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 .ex.fin{border-color:var(--blue)}.ex.fin h3::after{content:" ✓";color:var(--blue)}
 .dayb.nx{outline:3px solid var(--ink);outline-offset:2px}.dayb em{display:block;font:600 11px/1.2 Barlow,sans-serif;font-style:normal;text-transform:none;background:rgba(255,255,255,.25);border-radius:8px;padding:2px 6px;margin:0 auto 4px;width:max-content}
@@ -209,7 +230,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.6}
   <button data-go="heute"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Heute</button>
   <button data-go="training"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button>
   <button data-go="kalorien"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 0 1-12 0c0-3 1.5-5 3-6.5 0 2 1 3.5 2.5 3.5C11.5 8 11 5.5 12 3z"/></svg>Kalorien</button>
-  <button data-go="gewicht"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8.5 10a5 5 0 0 1 7 0M12 10l1.5-2"/></svg>Gewicht</button>
+  <button data-go="gewicht"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8.5 10a5 5 0 0 1 7 0M12 10l1.5-2"/></svg>Fortschritt</button>
   <button data-go="plan"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Plan</button>
 </div></nav>
 <div id="rt" class="rt" hidden aria-live="polite"><div><b id="rtT">0:00</b><span id="rtN"></span><button data-act="rtadd" data-v="-15">−15</button><button data-act="rtadd" data-v="15">+15</button><button data-act="rtstop" aria-label="Pause beenden">✕</button></div></div>
@@ -365,6 +386,7 @@ function vHeute(){
   const wkDone=S.weights.entries.some(e=>isoWeek(e.date)===isoWeek(todayKey()));
   let h='';
   if(showInst())h+=`<div class="inst"><span>Für Vollbild: <b>Teilen</b> → <b>Zum Home-Bildschirm</b></span><button data-act="instx">OK</button></div>`;
+  h+=heuteProg();
   if(!wkDone)h+=`<div class="banner"><p><b>Wiegetag:</b> diese Woche fehlt noch dein Gewicht.</p><button data-go="gewicht">Eintragen</button></div>`;
   h+=`<section class="card"><h2>Supplements</h2><div class="sup">${SUP.map(([k,l])=>{const on=!!r[k];
     return `<button class="tile" data-act="sup" data-k="${k}" aria-pressed="${on}"><span class="ck">✓</span><b>${l}</b><span class="dots" aria-hidden="true">${week.map(d=>`<i class="${(rec(d)||{})[k]?'on':''}"></i>`).join('')}</span></button>`}).join('')}</div>
@@ -555,7 +577,83 @@ function vGewicht(){
   if(es.length)h+=`<h2 class="sec">Einträge</h2><section class="card" style="padding-block:4px"><ul class="pl">${es.slice().reverse().map(e=>`<li><button data-act="wdelw" data-date="${e.date}" data-confirm><b>${fmtDate(e.date)} · ${fmtN(e.kg)} kg</b><span>Löschen</span></button></li>`).join('')}</ul></section>`;
   return h;
 }
-const ro=new ResizeObserver(()=>drawW());
+/* ---------- Fortschritt ---------- */
+const dayDiff=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
+function trainDates(){const out=new Set();for(const m of Object.keys(S.months))for(const [k,r] of Object.entries(S.months[m].days||{}))if((r.workouts||[]).length)out.add(k);return [...out].sort()}
+const TAU=28,EQ=3/7*TAU; // Gleichgewicht bei 3x/Woche = 100
+function levelAt(dates,k){let m=0;for(const d of dates){const x=dayDiff(d,k);if(x<0)break;m+=Math.exp(-x/TAU)}return Math.min(100,m/EQ*100)}
+function scen(dates,start){const out=[...dates];let k=start,i=0;const end=addDays(todayKey(),21);while(k<=end){if(!out.includes(k))out.push(k);k=addDays(k,i++%2?3:2)}return out.sort()}
+function progData(){
+  const t=todayKey(),dates=trainDates(),last=dates[dates.length-1];
+  const since=last?dayDiff(last,t):null;
+  const histDays=[...Array(56)].map((_,i)=>addDays(t,i-55));
+  const hist=histDays.map(k=>levelAt(dates,k));
+  const nextA=dates.includes(t)?addDays(t,2):t;
+  const A=scen(dates,nextA),B=scen(dates,addDays(nextA,4)),N=dates.slice();
+  const fut=[...Array(22)].map((_,i)=>addDays(t,i));
+  const pa=fut.map(k=>levelAt(A,k)),pb=fut.map(k=>levelAt(B,k)),pn=fut.map(k=>levelAt(N,k));
+  return{t,dates,last,since,histDays,hist,fut,pa,pb,pn,lvl:hist[hist.length-1]};
+}
+const PHASES=[{to:2,n:'Aufbau',c:'var(--blue)'},{to:3,n:'Ideal',c:'#1f7a4d'},{to:6,n:'Stagnation',c:'#c98a12'},{to:13,n:'Pause',c:'#d9661f'},{to:21,n:'Abbau',c:'var(--red)'}];
+function phaseText(d){
+  if(d==null)return['Noch kein Training','Sobald du dein erstes Training einträgst, siehst du hier, wie sich dein Fortschritt entwickelt.'];
+  if(d===0)return['Heute trainiert','Deine Muskeln reparieren sich jetzt und wachsen in den nächsten 24–48 Stunden. Iss genug Eiweiß und schlaf gut.'];
+  if(d<=2)return['Muskelaufbau läuft','Die Erholung ist in vollem Gang. '+(d===2?'Ab heute bist du wieder bereit für das nächste Training.':'Morgen bist du wieder bereit.')];
+  if(d===3)return['Ideal für das nächste Training','Erholt und bereit – jetzt bringt dir ein Training den größten Fortschritt.'];
+  if(d<=6)return['Der Wachstumsreiz ist verbraucht','Seit '+d+' Tagen kein Training: Der Reiz vom letzten Mal ist aufgebraucht, dein Aufbau stagniert. Heute zu gehen lohnt sich doppelt.'];
+  if(d<=13)return['Pause – du baust gerade nichts auf','Muskeln gehen in '+d+' Tagen noch nicht verloren, aber der Fortschritt steht. Starte mit etwas leichteren Gewichten wieder ein.'];
+  return['Längere Pause','Nach etwa 2–3 Wochen lässt die Kraft spürbar nach. Gute Nachricht: Durch das Muskelgedächtnis holst du das schneller wieder auf, als du es aufgebaut hast.'];
+}
+function ring(v,size){const r=size/2-7,c=2*Math.PI*r;return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--chip)" stroke-width="10"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c*v/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`}
+function weekCounts(dates){const t=todayKey();const mon=addDays(t,-((parseKey(t).getDay()+6)%7));
+  return [...Array(8)].map((_,i)=>{const s=addDays(mon,(i-7)*7),e=addDays(s,6);return{s,n:dates.filter(d=>d>=s&&d<=e).length,cur:i===7}})}
+function heuteProg(){
+  const P=progData();const[tt]=phaseText(P.since);
+  return `<button class="card hp" data-go="gewicht"><div class="hpr">${ring(P.lvl,64)}<b>${Math.round(P.lvl)}</b></div><div><span class="mute">Fortschritts-Level</span><b>${esc(tt)}</b><span class="mute">${P.since==null?'':P.since===0?'Heute trainiert':'Letztes Training vor '+P.since+(P.since===1?' Tag':' Tagen')}</span></div><em>›</em></button>`;
+}
+function vFortschritt(){
+  const P=progData();const[tt,tx]=phaseText(P.since);const wk=weekCounts(P.dates);
+  let streak=0;for(let i=wk.length-1;i>=0;i--){if(wk[i].n>=2)streak++;else if(wk[i].cur)continue;else break}
+  const lostA=P.pa[21]-P.pb[21];const end=addDays(P.t,21),cnt=a=>a.filter(d=>d>=P.t&&d<=end).length;const lostS=cnt(scen(P.dates,P.dates.includes(P.t)?addDays(P.t,2):P.t))-cnt(scen(P.dates,addDays(P.dates.includes(P.t)?addDays(P.t,2):P.t,4)));
+  let h=`<section class="card"><div class="ph"><div class="hpr big">${ring(P.lvl,120)}<b>${Math.round(P.lvl)}</b><small>von 100</small></div>
+    <div><span class="mute">Fortschritts-Level</span><h2 style="margin:2px 0 6px">${esc(tt)}</h2><p style="margin:0;font-size:15px">${esc(tx)}</p></div></div>
+    <div class="phs" aria-label="Phasen nach dem letzten Training">${PHASES.map((p,i)=>{const from=i?PHASES[i-1].to+1:0;const on=P.since!=null&&P.since>=from&&(P.since<=p.to||i===PHASES.length-1&&P.since>p.to);return `<div class="${on?'on':''}" style="--c:${p.c};flex:1"><i></i><span>${p.n}</span><small>${i===PHASES.length-1?'14+':from===p.to?p.to:from+'–'+p.to} T.</small></div>`}).join('')}</div>
+    <p class="mute" style="font-size:12px;margin:8px 0 0">Tage seit dem letzten Training · Das Level steigt, je regelmäßiger du trainierst (100 = dauerhaft 3× pro Woche). Vereinfachtes Modell, Richtwerte.</p></section>`;
+  h+=`<section class="card"><h2>Verlauf &amp; Prognose</h2><div class="fig pf"><svg id="psvg" role="img" aria-label="Fortschritts-Level der letzten 8 Wochen und Prognose"></svg></div>
+    <div class="lg"><span><i style="background:var(--red)"></i>Bisher</span><span><i class="d" style="border-color:var(--blue)"></i>Weiter 2–3× pro Woche</span><span><i class="d" style="border-color:#c98a12"></i>Erst 4 Tage Pause</span><span><i class="d" style="border-color:var(--mute)"></i>Gar nicht mehr</span></div>
+    <p class="note">${P.dates.length?`<b>4 Tage Pause</b> heißt: ${lostS>0?lostS+(lostS===1?' Training':' Trainings'):'ein Training'} weniger in den nächsten 3 Wochen und du liegst dauerhaft <b>${fmtN(lostA)} Punkte</b> hinter der blauen Linie – das holst du nur auf, wenn du danach öfter gehst. Ganz ohne Training sinkt dein Level in 3 Wochen auf <b>${Math.round(P.pn[21])}</b>.`:'Trag dein erstes Training ein, dann siehst du hier deine Kurve.'}</p></section>`;
+  h+=`<section class="card"><h2>Trainings pro Woche</h2><div class="wb">${wk.map(w=>`<div class="${w.cur?'cur':''}"><div class="col"><i class="goal"></i><b style="height:${Math.min(100,w.n/4*100)}%" class="${w.n>=2?'ok':''}"></b></div><span>${w.n}</span><small>${w.cur?'Diese':'KW '+isoWeek(w.s).split('-')[1]}</small></div>`).join('')}</div>
+    <p class="note">${streak?`<b>${streak} ${streak===1?'Woche':'Wochen'} in Folge</b> mindestens 2 Trainings – weiter so!`:'Ziel: 2–3 Trainings pro Woche (grauer Bereich).'} ${wk[7].n<2?'Diese Woche noch '+(2-wk[7].n)+'× bis zum Ziel.':''}</p></section>`;
+  const ds=actDays();if(ds.length){const other=S.plan.days.filter(d=>pOf(d)!==actPlan());
+    h+=`<section class="card"><h2>Muskelgruppen</h2>${ds.map((d,i)=>{const ids=[d.id];const o=other.filter(x=>pOf(x)!==pOf(d))[i];if(o)ids.push(o.id);
+      const l=allWorkouts().find(x=>ids.includes(x.w.dayId));const n=l?dayDiff(l.date,P.t):null;const st=n==null?['Noch nie','x']:n<=2?['Erholt sich','a']:n<=7?['Bereit','b']:['Überfällig','c'];
+      return `<div class="mg ${st[1]}"><div><b>${esc(d.name)}</b><span>${esc(d.focus||'')}</span></div><em>${n==null?'–':n===0?'heute':'vor '+n+' T.'}<small>${st[0]}</small></em></div>`}).join('')}</section>`}
+  const rows=[];for(const e of actEx()){const hk=histKey(e.id);const pts=[];
+    for(const {date,w} of allWorkouts().slice().reverse()){const x=(w.ex||[]).find(y=>histKey(y.exId)===hk);if(!x)continue;const ss=x.sets.filter(s=>s.done);const use=ss.length?ss:x.sets;
+      const v=e.mode==='bw'&&!use.some(s=>num(s.w)>0)?Math.max(...use.map(s=>num(s.r))):Math.max(...use.map(s=>num(s.w)));if(isFinite(v)&&v>0)pts.push(v)}
+    if(pts.length>=2)rows.push({e,pts})}
+  h+=`<section class="card"><h2>Kraft pro Übung</h2>${rows.length?`<ul class="kp">${rows.map(({e,pts})=>{const a=pts[0],b=pts[pts.length-1],d=Math.round((b-a)*10)/10;const u=e.mode==='stufe'?'St. ':'',v=e.mode==='stufe'?'':e.mode==='bw'&&!(b<5&&false)?'':' kg';
+      const mn=Math.min(...pts),mx=Math.max(...pts),W=80,H=26;const pl=pts.slice(-12).map((p,i,arr)=>((i/(arr.length-1||1))*W).toFixed(1)+','+(H-2-((p-mn)/((mx-mn)||1))*(H-4)).toFixed(1)).join(' ');
+      return `<li><div><b>${esc(e.name)}</b><span>${u}${fmtN(a)}${v} → ${u}${fmtN(b)}${v}</span></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pl}" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round"/></svg><em class="${d>0?'up2':d<0?'dn2':''}">${d>0?'+':''}${fmtN(d)}</em></li>`}).join('')}</ul>`:`<p class="mute" style="margin:0">Ab dem zweiten Training einer Übung siehst du hier, wie deine Stufen und Gewichte steigen.</p>`}</section>`;
+  h+=`<h2 class="sec">Körpergewicht</h2>`+vGewicht();
+  return h;
+}
+function drawP(){
+  const s=$('#psvg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const P=progData();
+  const n=P.hist.length+P.fut.length-1,L=30,R=8,T=10,B=24;const X=i=>L+i/n*(W-L-R),Y=v=>T+(100-v)/100*(H-T-B);
+  const line=(arr,o)=>arr.map((v,i)=>X(i+o).toFixed(1)+','+Y(v).toFixed(1)).join(' ');const o=P.hist.length-1;
+  const narrow=W<420;
+  s.innerHTML=[0,50,100].map(v=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ct" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+
+   `<rect x="${X(o)}" y="${T}" width="${W-R-X(o)}" height="${H-T-B}" fill="var(--chip)" opacity=".6"/>`+
+   `<polygon points="${X(0)},${Y(0)} ${line(P.hist,0)} ${X(o)},${Y(0)}" fill="#d63a2f" fill-opacity=".12"/><polyline points="${line(P.hist,0)}" fill="none" stroke="#d63a2f" stroke-width="2.5" stroke-linejoin="round"/>`+
+   `<polyline points="${line(P.pn,o)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="3 4"/>`+
+   `<polyline points="${line(P.pb,o)}" fill="none" stroke="#c98a12" stroke-width="2.2" stroke-dasharray="6 4"/>`+
+   `<polyline points="${line(P.pa,o)}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-dasharray="6 4"/>`+
+   `<circle cx="${X(o)}" cy="${Y(P.lvl)}" r="5" fill="#d63a2f"/>`+
+   `<text class="ct" x="${X(0)}" y="${H-6}">${narrow?'vor 8 Wo.':fmtShort(P.histDays[0])}</text><text class="ct" x="${X(o)}" y="${H-6}" text-anchor="middle">Heute</text><text class="ct" x="${W-R}" y="${H-6}" text-anchor="end">+3 Wo.</text>`;
+}
+
+const ro=new ResizeObserver(()=>{drawW();drawP()});
 function drawW(){
   const s=$('#wsvg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const es=[...S.weights.entries].sort((a,b)=>a.date<b.date?-1:1);
@@ -577,9 +675,9 @@ function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===view?'page':'false'));
   $('#dn').hidden=!(view==='heute'||view==='kalorien'||(view==='training'&&!curW()));
   $('#dlab').innerHTML=fmtDate(sel)+(sel===todayKey()?'<small>Heute</small>':'<small>→ zu Heute</small>');$('#dlab').classList.toggle('td',sel===todayKey());
-  $('#main').innerHTML=view==='heute'?vHeute():view==='training'?vTraining():view==='kalorien'?vKalorien():view==='plan'?vPlan():vGewicht();
+  $('#main').innerHTML=view==='heute'?vHeute():view==='training'?vTraining():view==='kalorien'?vKalorien():view==='plan'?vPlan():vFortschritt();
   if(view==='kalorien'){parseFood(draft.text);renderPrev()}
-  ro.disconnect();const s=$('#wsvg');if(s){ro.observe(s);drawW()}
+  ro.disconnect();for(const id of ['#wsvg','#psvg']){const el=$(id);if(el)ro.observe(el)}drawW();drawP();
 }
 const editing=()=>{const a=document.activeElement;return a&&a.matches('input,select')&&(a.closest('#main')||a.closest('#sh'))};
 
