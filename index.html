@@ -143,6 +143,9 @@ html{scroll-padding-top:96px}
 .sd{width:54px;height:54px;border-radius:50%;border:2px solid var(--line);background:var(--card);font:700 22px/1 "Barlow Condensed",sans-serif;transition:background .15s}
 .sd.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .sdots small{color:var(--mute);font-size:13px;margin-left:4px}
+.feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.feel button{min-height:44px;border-radius:12px;background:var(--chip);font-weight:600;font-size:14px;color:var(--mute);border:2px solid transparent}
+.feel .leicht.on{background:var(--blue2);border-color:var(--blue);color:var(--blue)}.feel .passt.on{background:var(--ink);color:var(--bg)}.feel .schwer.on{background:var(--red2);border-color:var(--red);color:var(--red)}
 .exd{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 .ex.fin{border-color:var(--blue)}.ex.fin h3::after{content:" ✓";color:var(--blue)}
 .dayb.nx{outline:3px solid var(--ink);outline-offset:2px}.dayb em{display:block;font:600 11px/1.2 Barlow,sans-serif;font-style:normal;text-transform:none;background:rgba(255,255,255,.25);border-radius:8px;padding:2px 6px;margin:0 auto 4px;width:max-content}
@@ -276,7 +279,7 @@ function findLast(exId,before,excl){
   for(const m of Object.keys(S.months).sort().reverse()){const ds=S.months[m].days||{};
     for(const k of Object.keys(ds).sort().reverse()){if(k>before)continue;
       for(const w of (ds[k].workouts||[]).slice().reverse()){if(w.id===excl)continue;
-        const e=(w.ex||[]).find(x=>x.exId===exId);if(e&&e.sets&&e.sets.length)return{date:k,sets:e.sets}}}}
+        const e=(w.ex||[]).find(x=>x.exId===exId);if(e&&e.sets&&e.sets.length)return{date:k,sets:e.sets,feel:e.feel}}}}
   return null;
 }
 function allWorkouts(){const out=[];for(const m of Object.keys(S.months))for(const [k,r] of Object.entries(S.months[m].days||{}))for(const w of r.workouts||[])out.push({date:k,w});return out.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.w.t||0)-(a.w.t||0))}
@@ -455,10 +458,12 @@ function vTraining(){
       return `<article class="card ex${fin?' fin':''}" id="ex-${ei}"><header><div><h3>${esc(e.name)}</h3>
       <p class="meta">${pe.gear?esc(pe.gear)+' · ':''}<b>${setsTxt(pe)} × ${repTxt(pe)}</b>${pe.setup?' · ⚙ '+esc(pe.setup):''}</p></div>
       <button class="tg" data-act="tog" data-k="${esc(key)}" aria-expanded="${open}" aria-label="Einzelne Sätze ${open?'zuklappen':'aufklappen'}">▼</button></header>
-      ${up?`<p class="up">↑ Letztes Mal alle Sätze mit ${mx}+ Wdh. – heute ${e.mode==='stufe'?'eine Stufe mehr':e.mode==='bw'?'Zusatzgewicht oder mehr Wdh.':'nächstschwerere Hantel'}.</p>`:last?`<p class="hint">Letztes Mal: ${last.sets.map(s=>fmtSet(s,e.mode)).join(' · ')}</p>`:''}
+      ${e.adj?`<p class="${e.adj.feel==='passt'?'hint':'up'}">${e.adj.feel==='leicht'?'↑':e.adj.feel==='schwer'?'↓':'='} Letztes Mal „${FEEL[e.adj.feel]}“ – heute ${esc(e.adj.txt)} voreingestellt.</p>`:''}
+      ${e.adj&&e.adj.feel!=='passt'?'':up?`<p class="up">↑ Letztes Mal alle Sätze mit ${mx}+ Wdh. – heute ${e.mode==='stufe'?'eine Stufe mehr':e.mode==='bw'?'Zusatzgewicht oder mehr Wdh.':'nächstschwerere Hantel'}.</p>`:last?`<p class="hint">Letztes Mal: ${last.sets.map(s=>fmtSet(s,e.mode)).join(' · ')}</p>`:''}
       <div class="quick"><div class="stp"><span class="lb">${lab}</span><div><button data-act="qv" data-f="w" data-e="${ei}" data-v="-1" aria-label="weniger">−</button><input inputmode="decimal" data-f="qw" data-e="${ei}" value="${esc(fmtIn(cur.w))}" placeholder="–" aria-label="${lab} für alle Sätze"><button data-act="qv" data-f="w" data-e="${ei}" data-v="1" aria-label="mehr">+</button></div></div>
       <div class="stp"><span class="lb">Wdh.</span><div><button data-act="qv" data-f="r" data-e="${ei}" data-v="-1" aria-label="weniger">−</button><input inputmode="numeric" data-f="qr" data-e="${ei}" value="${esc(fmtIn(cur.r))}" placeholder="–" aria-label="Wiederholungen"><button data-act="qv" data-f="r" data-e="${ei}" data-v="1" aria-label="mehr">+</button></div></div></div>
       <div class="sdots">${e.sets.map((s,si)=>`<button class="sd${s.done?' on':''}" data-act="sdone" data-e="${ei}" data-s="${si}" aria-pressed="${!!s.done}" aria-label="Satz ${si+1}">${s.done?'✓':si+1}</button>`).join('')}<small>${fin?'Fertig':'Satz antippen = erledigt'}</small></div>
+      <div class="feel" role="group" aria-label="Wie war das Gewicht?">${Object.entries(FEEL).map(([k,l])=>`<button class="${k}${e.feel===k?' on':''}" data-act="feel" data-e="${ei}" data-v="${k}" aria-pressed="${e.feel===k}">${l}</button>`).join('')}</div>
       ${open?`<div class="exd">
       ${pe.note?`<details class="how"><summary>Ausführung</summary>${esc(pe.note)}</details>`:''}
       <div class="sets"><div class="sh"><span>Satz</span><span>Wdh.</span><span>${unit}</span><span></span></div>
@@ -571,8 +576,15 @@ function daySheet(d){
 }
 
 /* ---------- Aktionen ---------- */
+const FEEL={leicht:'Zu leicht',passt:'Passt',schwer:'Zu schwer'};
 function newEx(e,date){const last=findLast(e.id,date,null);
-  return{exId:e.id,name:e.name,mode:e.mode,sets:last?last.sets.map(s=>({r:s.r,w:s.w,done:false})):Array.from({length:Math.max(1,e.sets||3)},()=>({r:range(e)[0]||'',w:e.load??'',done:false}))}}
+  const x={exId:e.id,name:e.name,mode:e.mode,sets:last?last.sets.map(s=>({r:s.r,w:s.w,done:false})):Array.from({length:Math.max(1,e.sets||3)},()=>({r:range(e)[0]||'',w:e.load??'',done:false}))};
+  if(last&&last.feel&&last.feel!=='passt'){const d=last.feel==='leicht'?1:-1;
+    if(e.mode==='bw'&&!x.sets.some(s=>num(s.w)>0)){x.sets.forEach(s=>{if(s.r!=='')s.r=Math.max(1,num(s.r)+d)});x.adj={feel:last.feel,txt:(d>0?'+1':'−1')+' Wdh.'}}
+    else{const st=e.mode==='stufe'?1:2;const from=num(x.sets[0].w);x.sets.forEach(s=>{if(s.w!=='')s.w=Math.max(0,Math.round((num(s.w)+d*st)*10)/10)});
+      x.adj={feel:last.feel,txt:(e.mode==='stufe'?'Stufe ':'')+fmtN(Math.max(0,from+d*st))+(e.mode==='stufe'?'':' kg')+' statt '+fmtN(from)}}}
+  else if(last&&last.feel==='passt')x.adj={feel:'passt',txt:'gleiche Werte wie letztes Mal'};
+  return x}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone=()=>window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const showInst=()=>{try{return isIOS&&!standalone()&&!localStorage.getItem(LS+'-inst')}catch(e){return false}};
@@ -614,6 +626,7 @@ const A={
   setup:d=>{const e=exById(d.id);if(!e)return;openSheet(e.name,`<label>Einstellung am Gerät<input class="inp" id="fSetup" value="${esc(e.setup||'')}" placeholder="z. B. Sitz 4, Hebel 2, Griff Mitte" autocomplete="off"></label>`,()=>{e.setup=$('#fSetup').value.trim();save('plan')})},
   rtadd:d=>{if(rt){rt.end+=(+d.v)*1000;tick()}},
   rtstop:()=>stopRt(),
+  feel:d=>{const e=curW().ex[+d.e];e.feel=e.feel===d.v?undefined:d.v;save(mk(active.date));render()},
   tog:d=>{openEx.has(d.k)?openEx.delete(d.k):openEx.add(d.k);render()},
   qv:d=>{const e=curW().ex[+d.e];const cur=e.sets.find(s=>!s.done)||e.sets[e.sets.length-1];if(!cur)return;
     const step=d.f==='r'?1:e.mode==='stufe'?1:0.5;const base=cur[d.f]===''?(d.f==='r'?range(exById(e.exId)||{})[0]||8:0):num(cur[d.f]);
