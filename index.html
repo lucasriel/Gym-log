@@ -360,10 +360,11 @@ const NUMW={ein:1,eine:1,einen:1,einem:1,einer:1,zwei:2,drei:3,vier:4,'fünf':5,
 const UNIT={g:1,gr:1,gramm:1,kg:1000,ml:1,l:1000,liter:1000,cl:10,dl:100,el:15,'esslöffel':15,tl:5,'teelöffel':5,glas:250,'gläser':250,tasse:200,tassen:200,flasche:500,flaschen:500,teller:300,'schüssel':300,schale:250,handvoll:30,kugel:60,kugeln:60,tafel:100,'tüte':150,prise:1,'messlöffel':30,scoop:30,scoops:30};
 const PUNIT=['scheibe','scheiben','stück','stk','becher','dose','dosen','portion','portionen','riegel','packung','pck','x','mal'];
 const fmtInt=n=>Math.round(n||0).toLocaleString('de-DE');
+const normKey=x=>String(x).toLowerCase().split(/[^a-zäöüß0-9%,-]+/).filter(Boolean).join(' ');
 function foodList(){return [...(S.plan.foods||[]).map(f=>({a:[f.q],k:f.k,p:f.p,g:f.g,u:'Portion',own:1})),...FOODS]}
 function findFood(t){
   const words=t.split(/[^a-zäöüß0-9%,-]+/).filter(Boolean),pad=' '+words.join(' ')+' ';let best=null,bs=0;
-  for(const f of foodList())for(const a of f.a){let ok=false;
+  for(const f of foodList())for(const a0 of f.a){const a=normKey(a0);if(!a)continue;let ok=false;
     if(a.includes(' '))ok=pad.includes(' '+a+' ');
     else ok=words.some(w=>w===a||(a.length>=4&&(w.startsWith(a)||w.endsWith(a)))||(a.length>=3&&['n','en','e','er','s'].some(x=>w===a+x)));
     const sc=a.length+(f.own?100:0);if(ok&&sc>bs){bs=sc;best=f}}
@@ -413,7 +414,7 @@ async function offSearch(i){
   }catch(e){m.res=[]}
   m.busy=false;parseFood(draft.text);renderPrev();
 }
-function learnFood(q,k100,p100,g){S.plan.foods=(S.plan.foods||[]).filter(f=>f.q!==q);S.plan.foods.push({q,k:Math.round(k100*10)/10,p:Math.round(p100*10)/10,g:Math.round(g)||100});save('plan')}
+function learnFood(q,k100,p100,g){q=normKey(q);S.plan.foods=(S.plan.foods||[]).filter(f=>normKey(f.q)!==q);S.plan.foods.push({q,k:Math.round(k100*10)/10,p:Math.round(p100*10)/10,g:Math.round(g)||100});save('plan')}
 let recentList=[];
 function recentFoods(){const seen=new Set(),out=[];
   for(const m of Object.keys(S.months).sort().reverse()){const ds=S.months[m].days||{};for(const k of Object.keys(ds).sort().reverse())for(const e of (ds[k].kcal||[]).slice().reverse()){if(!e.txt||e.txt==='Kalorien'||seen.has(e.txt))continue;seen.add(e.txt);out.push(e);if(out.length>=8)return out}}
@@ -588,7 +589,7 @@ const A={
   kdel:d=>{const r=rec(sel,true);(r.kcal||[]).splice(+d.i,1);save(mk(sel));render()},
   goal:()=>openSheet('Tagesziele',`<label>Kalorien (kcal)<input class="inp" id="fGoal" inputmode="numeric" value="${S.plan.calGoal||2500}"></label><label>Eiweiß (g)<input class="inp" id="fPGoal" inputmode="numeric" value="${S.plan.protGoal||110}"></label>`,()=>{const v=Math.round(num($('#fGoal').value)),p=Math.round(num($('#fPGoal').value));if(v>0)S.plan.calGoal=v;if(p>0)S.plan.protGoal=p;save('plan')}),
   offs:d=>offSearch(+d.i),
-  offp:d=>{const it=draft.items[+d.i];const p=it&&it.res&&it.res[+d.j];if(!p)return;learnFood(it.q,p.k,p.p,p.sv||100);parseFood(draft.text);renderPrev()},
+  offp:d=>{const it=draft.items[+d.i];const p=it&&it.res&&it.res[+d.j];if(!p)return;learnFood(it.q,p.k,p.p,p.sv||100);parseFood(draft.text);renderPrev();const b=$('#fprev .btn');if(b)b.scrollIntoView({block:'center',behavior:'smooth'})},
   radd:d=>{const e=recentList[+d.i];if(!e)return;const r=rec(sel,true);(r.kcal=r.kcal||[]).push({k:e.k,p:e.p||0,txt:e.txt,t:Date.now()});save(mk(sel));render()},
   rest:()=>{const r=rec(sel,true);r.rest=!r.rest;save(mk(sel));render()},
   start:d=>{const day=S.plan.days.find(x=>x.id===d.day);if(!day)return;const r=rec(sel,true);r.rest=false;r.workouts=r.workouts||[];
