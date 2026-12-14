@@ -91,6 +91,8 @@ main{padding-block:14px}
 .kf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
 .qk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
 .pb2{margin-top:12px;font-size:14px;color:var(--mute)}.pb2 b{color:var(--ink)}.bar.sm{height:8px;margin:6px 0 0}.bar.sm i{background:var(--blue)}
+.mfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#mf label{display:block;font-size:13px;font-weight:600;color:var(--mute)}#mf label .inp{margin-top:4px}.mfl{margin-top:10px}
 .fl{list-style:none;margin:10px 0 0;padding:0}.fl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.fl li:last-child{border-bottom:0}
 .fl li>div{flex:1}.fl b{display:block;font-weight:600}.fl span{font-size:13px;color:var(--mute)}.fl em{font-style:normal;font-weight:600;white-space:nowrap}
 .fl li.miss{align-items:flex-start;background:var(--red2);border-radius:12px;padding:10px;border:0;margin:6px 0}
@@ -531,8 +533,12 @@ function vKalorien(){
   <form id="ff" class="card"><h2>Was hast du gegessen?</h2>
     <input class="inp" id="fin" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="z. B. 2 Eier, 2 Scheiben Brot mit Butter" value="${esc(draft.text)}">
     <p class="mute" style="font-size:13px;margin:6px 0 0">Mehrere Sachen mit Komma trennen. Mengen wie 150 g, 300 ml, 2 Scheiben, 1 Becher. Nur eine Zahl = kcal direkt.</p>
-    <div id="fprev"></div></form>`;
-  if(recentList.length)h+=`<div class="sec"><span>Schnell nochmal</span></div><div class="chipb">${recentList.map((e,i)=>`<button class="ghost" data-act="radd" data-i="${i}">${esc(e.txt)}<span>${fmtInt(e.k)}</span></button>`).join('')}</div>`;
+    <div id="fprev"></div></form>
+  <form id="mf" class="card"><h2>Direkt eintragen</h2><p class="mute" style="font-size:13px;margin:-4px 0 10px">Wenn du die Werte schon kennst, z. B. von der Verpackung.</p>
+    <div class="mfg"><label>Kalorien<input class="inp" id="mK" inputmode="numeric" placeholder="kcal"></label><label>Eiweiß<input class="inp" id="mP" inputmode="decimal" placeholder="g"></label></div>
+    <label class="mfl">Bezeichnung (optional)<input class="inp" id="mT" autocomplete="off" placeholder="z. B. Proteinriegel"></label>
+    <button class="btn" style="width:100%;margin-top:10px">Hinzufügen</button><p id="mmsg" class="up" style="margin:8px 0 0"></p></form>`;
+  if(recentList.length)h+=`<div class="sec"><span>Schnell nochmal</span></div><div class="chipb">${recentList.map((e,i)=>`<button class="ghost" data-act="radd" data-i="${i}">${esc(e.txt)}<span>${e.k?fmtInt(e.k)+' kcal':''}${e.k&&e.p?' · ':''}${e.p?fmtN(e.p)+' g':''}</span></button>`).join('')}</div>`;
   h+=`<div class="sec"><span>${sel===todayKey()?'Heute gegessen':'Gegessen am '+fmtShort(sel)}</span></div>`;
   h+=ks.length?`<section class="card" style="padding-block:4px"><ul class="fl eat">${ks.map((e,i)=>`<li><div><b>${esc(e.txt||'Kalorien')}</b><span>${e.p?fmtInt(e.p)+' g Eiweiß':'&nbsp;'}</span></div><em>${fmtInt(e.k)} kcal</em><button class="x" data-act="kdel" data-i="${i}" aria-label="Eintrag entfernen">×</button></li>`).join('')}</ul></section>`:`<p class="mute">Noch nichts eingetragen.</p>`;
   return h;
@@ -857,6 +863,10 @@ document.addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.f==='addex'&&t.value&&curW()){const e=exById(t.value);if(e){curW().ex.push(newEx(e,active.date));save(mk(active.date))}render()}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!editing()&&$('#sh').hidden)render()},0));
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
+  if(f.id==='mf'){const k=Math.round(num($('#mK').value)),p=Math.round(num($('#mP').value)*10)/10;
+    if(!(k>0)&&!(p>0)){$('#mmsg').textContent='Bitte Kalorien oder Eiweiß eintragen.';return}
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    const r=rec(sel,true);(r.kcal=r.kcal||[]).push({k:k>0?k:0,p:p>0?p:0,txt:$('#mT').value.trim()||(k>0&&p>0?'Eigener Eintrag':p>0?'Eiweiß':'Kalorien'),t:Date.now()});save(mk(sel));render();return}
   if(f.id==='ff'){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();addFood()}
   else if(f.id==='wf'){const kg=num($('#wkg').value),dt=$('#wdate').value||todayKey();if(!(kg>20&&kg<400)){$('#wkg').focus();return}
     S.weights.entries=S.weights.entries.filter(e=>e.date!==dt);S.weights.entries.push({date:dt,kg:Math.round(kg*10)/10});save('weights');render()}
