@@ -809,7 +809,7 @@ const A={
   wdel:()=>{const r=rec(active.date);r.workouts=(r.workouts||[]).filter(w=>w.id!==active.wid);save(mk(active.date));active=null;saveActive();render()},
   sdone:d=>{const w=curW(),ei=+d.e,e=w.ex[ei],s=e.sets[+d.s];s.done=!s.done;save(mk(active.date));
     const fin=e.sets.every(x=>x.done);if(fin)openEx.delete(w.id+':'+ei);render();
-    if(s.done){const pe=exById(e.exId);startRt((pe&&pe.rest)||90,e.name);
+    if(s.done){const u=S.plan.ui||{};startRt(fin?(u.restEx??150):(u.restSet??15),fin?e.name+' fertig':e.name);
       if(fin){const nx=w.ex.findIndex((x,i)=>i>ei&&!x.sets.every(y=>y.done));const el=nx>=0&&document.getElementById('ex-'+nx);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),150)}}},
   sadd:d=>{const e=curW().ex[+d.e];const l=e.sets[e.sets.length-1]||{r:10,w:0};e.sets.push({r:l.r,w:l.w,done:false});save(mk(active.date));render()},
   sdel:d=>{const e=curW().ex[+d.e];if(e.sets.length>1){e.sets.pop();save(mk(active.date));render()}},
@@ -826,7 +826,10 @@ const A={
   feel:d=>{const e=curW().ex[+d.e];e.feel=e.feel===d.v?undefined:d.v;save(mk(active.date));render()},
   nr:d=>{const e=curW().ex[+d.e];e.nr=Math.max(-5,Math.min(5,(e.nr||0)+(+d.v)))||undefined;save(mk(active.date));render()},
   settings:()=>{const u=S.plan.ui||{pal:'pastel',mode:'dark'};const seg=(n,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<label><input type="radio" name="${n}" value="${v}"${cur===v?' checked':''}>${l}</label>`).join('')}</div>`;
-    openSheet('Einstellungen',`<p class="mute" style="margin:0 0 6px;font-size:14px;font-weight:600">Farben</p>${seg('sPal',[['pastel','Pastell'],['klassisch','Klassisch']],u.pal)}<p class="mute" style="margin:0 0 6px;font-size:14px;font-weight:600">Modus</p>${seg('sMode',[['dark','Dunkel'],['light','Hell'],['system','Wie iPhone']],u.mode)}`,()=>{})},
+    openSheet('Einstellungen',`<p class="mute" style="margin:0 0 6px;font-size:14px;font-weight:600">Farben</p>${seg('sPal',[['pastel','Pastell'],['klassisch','Klassisch']],u.pal)}<p class="mute" style="margin:0 0 6px;font-size:14px;font-weight:600">Modus</p>${seg('sMode',[['dark','Dunkel'],['light','Hell'],['system','Wie iPhone']],u.mode)}
+    <p class="mute" style="margin:6px 0 6px;font-size:14px;font-weight:600">Pausen-Timer</p>
+    <div class="g3" style="grid-template-columns:1fr 1fr"><label>Zwischen Sätzen (Sek.)<input class="inp" id="sRS" inputmode="numeric" value="${u.restSet??15}"></label><label>Nach letztem Satz (Sek.)<input class="inp" id="sRE" inputmode="numeric" value="${u.restEx??150}"></label></div>`,
+    ()=>{const a=Math.round(num($('#sRS').value)),b=Math.round(num($('#sRE').value));S.plan.ui=Object.assign({pal:'pastel',mode:'dark'},S.plan.ui,{restSet:a>0?a:15,restEx:b>0?b:150});save('plan')})},
   pset:d=>{S.plan.active=d.v;save('plan');render()},
   tog:d=>{openEx.has(d.k)?openEx.delete(d.k):openEx.add(d.k);render()},
   qv:d=>{const e=curW().ex[+d.e];const cur=e.sets.find(s=>!s.done)||e.sets[e.sets.length-1];if(!cur)return;
