@@ -926,7 +926,7 @@ const A={
   rest:()=>{const r=rec(sel,true);r.rest=!r.rest;save(mk(sel));render()},
   start:d=>{const day=S.plan.days.find(x=>x.id===d.day);if(!day)return;const r=rec(sel,true);r.rest=false;r.workouts=r.workouts||[];
     const w={id:uid(),dayId:day.id,name:day.name,plan:pOf(day),t:Date.now(),ex:day.exIds.map(exById).filter(Boolean).map(e=>newEx(e,sel))};
-    r.workouts.push(w);active={date:sel,wid:w.id};saveActive();save(mk(sel));go('training')},
+    r.workouts.push(w);active={date:sel,wid:w.id};saveActive();save(mk(sel));go('training');if(sel===todayKey()&&!(S.plan.ui||{}).lock)askLock()},
   open:d=>{active={date:d.date,wid:d.wid};saveActive();loadMonth(mk(d.date));go('training')},
   finish:()=>{const w=curW(),dt=active.date;active=null;saveActive();stopRt();render();scrollTo(0,0);if(!w||dt!==todayKey())return;const st=wStats(w);if(!st.done)return;
     const better=w.ex.filter(e=>{const l=findLast(e.exId,dt,w.id),d=e.sets.filter(s=>s.done);if(!l||!d.length)return false;const mw=a=>Math.max(...a.map(s=>num(s.w))),mr=a=>Math.max(...a.map(s=>num(s.r)));return mw(d)>mw(l.sets)||(mw(d)===mw(l.sets)&&mr(d)>mr(l.sets))});
@@ -935,7 +935,7 @@ const A={
   wdel:()=>{const r=rec(active.date);r.workouts=(r.workouts||[]).filter(w=>w.id!==active.wid);save(mk(active.date));active=null;saveActive();render()},
   sdone:d=>{const w=curW(),ei=+d.e,e=w.ex[ei],s=e.sets[+d.s];s.done=!s.done;if(s.done&&active.date===todayKey())w.te=Date.now();save(mk(active.date));
     const fin=e.sets.every(x=>x.done);if(fin)openEx.delete(w.id+':'+ei);render();
-    if(s.done){const u=S.plan.ui||{};startRt(fin?(u.restEx??150):(u.restSet??15),fin?e.name+' fertig':e.name);}},
+    if(s.done){const u=S.plan.ui||{};startRt(fin?(u.restEx??150):(u.restSet??15),fin?e.name+' fertig':e.name,ei);}},
   sadd:d=>{const e=curW().ex[+d.e];const l=e.sets[e.sets.length-1]||{r:10,w:0};e.sets.push({r:l.r,w:l.w,done:false});save(mk(active.date));render()},
   sdel:d=>{const e=curW().ex[+d.e];if(e.sets.length>1){e.sets.pop();save(mk(active.date));render()}},
   exdel:d=>{curW().ex.splice(+d.e,1);save(mk(active.date));render()},
@@ -958,7 +958,8 @@ const A={
   shdel:()=>{shDel&&shDel();closeSheet();render()},
   tpl:()=>{editDay=null;resetPlan(actPlan());render();scrollTo(0,0)},
   setup:d=>{const e=exById(d.id);if(!e)return;openSheet(e.name,`<label>Einstellung am Gerät<input class="inp" id="fSetup" value="${esc(e.setup||'')}" placeholder="z. B. Sitz 4, Hebel 2, Griff Mitte" autocomplete="off"></label>`,()=>{const v=$('#fSetup').value.trim();S.plan.exercises.forEach(x=>{if(x===e||nk(x.name)===nk(e.name))x.setup=v});save('plan')})},
-  rtadd:d=>{if(rt){rt.end+=(+d.v)*1000;tick()}},
+  rtadd:d=>{if(rt){rt.end+=(+d.v)*1000;tick();lockShow()}},
+  lockset:d=>{S.plan.ui=Object.assign({},S.plan.ui,{lock:d.v});save('plan');closeSheet();wake()},
   rtstop:()=>stopRt(),
   feel:d=>{const e=curW().ex[+d.e];e.feel=e.feel===d.v?undefined:d.v;e.nw=undefined;save(mk(active.date));render()},
   next:d=>toNext(+d.e),
@@ -968,9 +969,10 @@ const A={
     openSheet('Einstellungen',`<p class="flab">Darstellung</p><div class="seg">${[['light','Hell'],['dark','Dunkel'],['system','System']].map(([v,l])=>`<label><input type="radio" name="sMode" value="${v}"${m===v?' checked':''}>${l}</label>`).join('')}</div>
     <p class="flab">Pause in Sekunden</p>
     <div class="mfg"><label>Zwischen Sätzen<input class="inp" id="sRS" inputmode="numeric" value="${u.restSet??15}"></label><label>Nach der Übung<input class="inp" id="sRE" inputmode="numeric" value="${u.restEx??150}"></label></div>
+    <p class="flab">Timer bei gesperrtem Bildschirm</p><div class="seg">${LOCKS.map(([k,l])=>`<label><input type="radio" name="sLock" value="${k}"${lockMode()===k?' checked':''}>${l}</label>`).join('')}</div><p class="mute" id="lkx" style="margin:-4px 4px 18px;font-size:14px">${LOCKS.find(x=>x[0]===lockMode())[2]}</p>
     <p class="flab">Daten sichern</p><p class="mute" style="margin:0 0 10px;font-size:15px">Deine Daten liegen nur auf diesem iPhone. Sichere sie ab und zu, z. B. in iCloud Drive.</p>
     <div class="row"><button type="button" class="ghost" data-act="exp">Backup speichern</button><button type="button" class="ghost" data-act="imp">Backup laden</button><input type="file" id="impf" accept="application/json,.json" hidden></div><p id="bmsg" class="mute" style="font-size:14px;margin:8px 0 0"></p>`,
-    ()=>{const a=Math.round(num($('#sRS').value)),b=Math.round(num($('#sRE').value));S.plan.ui=Object.assign({},S.plan.ui,{restSet:a>0?a:15,restEx:b>0?b:150});save('plan')})},
+    ()=>{const a=Math.round(num($('#sRS').value)),b=Math.round(num($('#sRE').value));S.plan.ui=Object.assign({},S.plan.ui,{restSet:a>0?a:15,restEx:b>0?b:150,lock:document.querySelector('[name=sLock]:checked').value});save('plan');wake()})},
   pset:d=>{S.plan.active=d.v;editDay=null;save('plan');closeSheet();render()},
   tog:d=>{openEx.has(d.k)?openEx.delete(d.k):openEx.add(d.k);render()},
   qv:d=>{const e=curW().ex[+d.e];const cur=e.sets.find(s=>!s.done)||e.sets[e.sets.length-1];if(!cur)return;
@@ -986,8 +988,38 @@ function estMin(d){const l=allWorkouts().find(x=>isDay(d,x.w)&&durOf(x.w)>=15&&w
   const u=S.plan.ui||{},s=d.exIds.map(exById).filter(Boolean).reduce((a,e)=>{const n=Math.max(1,e.sets||3);return a+n*60+(n-1)*(u.restSet??15)+(u.restEx??150)+90},0);return Math.round(s/300)*5}
 const dayMeta=(d,sep=' · ')=>{const n=d.exIds.filter(exById).length;return n?n+(n===1?' Übung':' Übungen')+sep+'~'+estMin(d)+'\u00a0Min.':'Noch keine Übungen'};
 function nextDay(){const ds=actDays();if(!ds.length)return null;const lw=allWorkouts().find(x=>ds.some(d=>isDay(d,x.w)));if(!lw)return ds[0];const i=ds.findIndex(d=>isDay(d,lw.w));return ds[(i+1)%ds.length]||ds[0]}
-function startRt(sec,name){rt={end:Date.now()+sec*1000,name};$('#rt').classList.remove('end');$('#rtN').textContent='Pause · '+name;$('#rt').hidden=false;clearInterval(rtI);rtI=setInterval(tick,250);tick()}
-function stopRt(){rt=null;clearInterval(rtI);$('#rt').hidden=true}
+/* Sperrbildschirm: Web-Apps dürfen keine Live-Aktivität starten. Eine fast lautlose Tonspur in Länge der Pause
+   erscheint dort aber als laufende Wiedergabe mit Restzeit; am Ende ist ein kurzes Signal eingebaut. */
+const lockMode=()=>(S.plan.ui||{}).lock||'off';
+const RATE=8000;let snd=null,sndUrl=null;
+function restWav(sec){const n=Math.round(sec*RATE),tail=Math.round(1.6*RATE),len=n+tail,b=new ArrayBuffer(44+len*2),v=new DataView(b),t=(o,x)=>[...x].forEach((c,k)=>v.setUint8(o+k,c.charCodeAt(0)));
+  t(0,'RIFF');v.setUint32(4,36+len*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,len*2,true);
+  const a=new Int16Array(b,44);for(let k=0;k<n;k+=2)a[k]=1;
+  for(const [at,f] of [[0,660],[.28,660],[.56,880]]){const o=n+Math.round(at*RATE),d=Math.round((f>800?.7:.2)*RATE);for(let k=0;k<d&&o+k<len;k++)a[o+k]=Math.sin(2*Math.PI*f*k/RATE)*9000*Math.min(1,k/80)*(1-k/d)}
+  return new Blob([b],{type:'audio/wav'})}
+function nextUp(){const w=curW();if(!w)return null;let e=w.ex[rt.ei];if(!e||isFin(e))e=w.ex.find((x,i)=>i>rt.ei&&!isFin(x))||w.ex.find(x=>!isFin(x));if(!e)return{t:'Letzte Pause',a:'Alle Übungen geschafft'};
+  const k=e.sets.findIndex(x=>!x.done),x=e.sets[k],r=x.r===''?'':x.r+' Wdh.',g=num(x.w)?(e.mode==='stufe'?'Stufe '+fmtN(num(x.w)):fmtN(num(x.w))+' kg'):'';
+  return{t:e.name,a:'Pause · danach Satz '+(k+1)+' von '+e.sets.length+[g,r].filter(Boolean).map(y=>' · '+y).join('')}}
+function lockShow(){if(lockMode()!=='lock'||!rt)return;const left=(rt.end-Date.now())/1000;if(left<1)return;
+  try{if(!snd){snd=new Audio();snd.preload='auto';snd.setAttribute('playsinline','')}
+    if(sndUrl)URL.revokeObjectURL(sndUrl);sndUrl=URL.createObjectURL(restWav(left));snd.src=sndUrl;const p=snd.play();if(p)p.catch(()=>{});
+    const ms=navigator.mediaSession;if(!ms)return;const n=nextUp()||{t:rt.name,a:'Pause'},w=curW();
+    ms.metadata=new MediaMetadata({title:n.t,artist:n.a,album:w?w.name:'Gym Log',artwork:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});ms.playbackState='playing';
+    const on=(k,f)=>{try{ms.setActionHandler(k,f)}catch(e){}},jump=d=>{if(!rt||!snd)return;const c=Math.max(0,Math.min(snd.duration-1.7,snd.currentTime+d));rt.end-=(c-snd.currentTime)*1000;snd.currentTime=c;tick()};
+    on('seekforward',()=>jump(15));on('seekbackward',()=>jump(-15));on('pause',()=>{snd&&snd.pause();ms.playbackState='paused'});on('stop',()=>stopRt());
+    on('play',()=>{if(!rt||!snd)return;snd.currentTime=Math.max(0,snd.duration-1.6-(rt.end-Date.now())/1000);snd.play().catch(()=>{});ms.playbackState='playing'})}catch(e){}}
+function lockHide(){if(!snd)return;snd.pause();snd.removeAttribute('src');snd.load();if(sndUrl){URL.revokeObjectURL(sndUrl);sndUrl=null}if(navigator.mediaSession){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}}
+/* Bildschirm anlassen, solange ein heutiges Training läuft (höchstens 20 Min. nach der letzten Eingabe) */
+let wl=null,wlBusy=false,lastTouch=Date.now();
+async function wake(){const w=curW(),want=lockMode()==='on'&&!document.hidden&&!!w&&active.date===todayKey()&&Date.now()-lastTouch<12e5;
+  if(!want){if(wl){const x=wl;wl=null;x.release().catch(()=>{})}return}
+  if(wl||wlBusy||!('wakeLock' in navigator))return;wlBusy=true;
+  try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}wlBusy=false}
+document.addEventListener('visibilitychange',wake);document.addEventListener('click',()=>{lastTouch=Date.now();setTimeout(wake,50)});setInterval(wake,30000);
+const LOCKS=[['off','Aus','Die Zeit läuft weiter, du siehst sie aber nur in der App.'],['lock','Anzeigen','Restzeit und nächster Satz stehen auf dem Sperrbildschirm, dargestellt wie ein Song. Am Ende kommt ein Ton. Achtung: Musik aus anderen Apps wird dabei gestoppt.'],['on','Bildschirm an','Das iPhone sperrt sich während des Trainings nicht. Deine Musik läuft weiter, es braucht nur etwas mehr Akku.']];
+function askLock(){openSheet('Pausen-Timer bei gesperrtem Bildschirm',`<ul class="pl pls">${[['lock','Auf dem Sperrbildschirm anzeigen'],['on','Bildschirm beim Training anlassen'],['off','Nichts davon']].map(([k,l])=>`<li><button type="button" data-act="lockset" data-v="${k}"><div><b>${l}</b><span>${LOCKS.find(x=>x[0]===k)[2]}</span></div>${ic('r')}</button></li>`).join('')}</ul><p class="mute" style="margin:0;font-size:14px">Ändern kannst du das jederzeit in den Einstellungen.</p>`,null,null,true)}
+function startRt(sec,name,ei){rt={end:Date.now()+sec*1000,name,ei};$('#rt').classList.remove('end');$('#rtN').textContent='Pause · '+name;$('#rt').hidden=false;clearInterval(rtI);rtI=setInterval(tick,250);tick();lockShow()}
+function stopRt(){rt=null;clearInterval(rtI);$('#rt').hidden=true;lockHide()}
 function tick(){if(!rt)return;const left=Math.ceil((rt.end-Date.now())/1000);
   if(left<=0){$('#rtT').textContent='0:00';$('#rtN').textContent='Pause vorbei – nächster Satz!';$('#rt').classList.add('end');if(left<=-8)stopRt();return}
   $('#rt').classList.remove('end');$('#rtT').textContent=fmtRest(left)}
@@ -1014,6 +1046,7 @@ document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset.f;
   if((f==='qw'||f==='qr')&&curW()){const e=curW().ex[+t.dataset.e];applyAll(e,f==='qw'?'w':'r',t.value.trim()===''?'':num(t.value));save(mk(active.date));updNext(+t.dataset.e);return}
   if((f==='r'||f==='w')&&curW()){const s=curW().ex[+t.dataset.e].sets[+t.dataset.s];s[f]=num(t.value);save(mk(active.date));updNext(+t.dataset.e)}});
 document.addEventListener('change',ev=>{const t=ev.target;
+  if(t.name==='sLock'){$('#lkx').textContent=LOCKS.find(x=>x[0]===t.value)[2];return}
   if(t.name==='sMode'){S.plan.ui=Object.assign({},S.plan.ui,{mode:t.value});save('plan');applyTheme();return}
   if(t.id==='impf'&&t.files[0]){t.files[0].text().then(txt=>{const d=JSON.parse(txt);if(!d||d.app!=='gymlog'||!d.S||!d.S.plan)throw 0;S=d.S;migrate();lsSave();applyTheme();render();$('#bmsg').textContent='Backup geladen.'}).catch(()=>{$('#bmsg').textContent='Das ist keine gültige Gym-Log-Backup-Datei.'});return}
 });
